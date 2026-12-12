@@ -18,7 +18,11 @@ O projeto utiliza a API pública [DummyJSON Recipes](https://dummyjson.com/recip
 
 ## Funcionalidades concluídas
 
-- Por Escrever
+- Listagem de receitas obtidas da API DummyJSON.
+- Página de detalhe de uma receita, carregada pelo identificador.
+- Apresentação da imagem, tempos de preparação e cozedura, ingredientes e instruções.
+- Estados de carregamento, erro e lista vazia.
+- Interface adaptável a ecrãs mais pequenos.
 
 ## Tecnologias
 
@@ -36,7 +40,7 @@ npm install
 npm run dev
 ```
 
-Para validar a compilação de produção ou executar o linter:
+Para validar a compilação de produção:
 
 ```bash
 npm run build

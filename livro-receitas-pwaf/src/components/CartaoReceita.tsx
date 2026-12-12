@@ -1,39 +1,42 @@
+import { Link } from 'react-router-dom'
 import type { Recipe } from '../data/receita'
 
-type RecipeCardProps = {
-  recipe: Recipe
+type CartaoReceitaProps = {
+  receita: Recipe
+  mostrarLinkDetalhe?: boolean
 }
 
-function RecipeCard({ recipe }: RecipeCardProps) {
+function CartaoReceita({ receita, mostrarLinkDetalhe = false }: CartaoReceitaProps) {
   return (
-    <article className="recipe-card">
-      <img className="recipe-card__image" src={recipe.image} alt={recipe.name} />
-
-      <div className="recipe-card__content">
-        <header className="recipe-card__header">
-          <h2>{recipe.name}</h2>
-          <p className="recipe-card__time">
-            Preparação: {recipe.prepTimeMinutes} min
+    <article className="cartao-receita">
+      <img className="cartao-receita__imagem" src={receita.image} alt={receita.name} />
+      <div className="cartao-receita__conteudo">
+        <header className="cartao-receita__cabecalho">
+          <h2>
+            {mostrarLinkDetalhe ? (
+              <Link to={`/receitas/${receita.id}`}>{receita.name}</Link>
+            ) : (
+              receita.name
+            )}
+          </h2>
+          <p className="cartao-receita__tempo">
+            Preparação: {receita.prepTimeMinutes} min
             {' · '}
-            Cozedura: {recipe.cookTimeMinutes} min
+            Cozedura: {receita.cookTimeMinutes} min
           </p>
         </header>
 
-        <section className="recipe-card__section">
+        <section className="cartao-receita__secao cartao-receita__secao--ingredientes">
           <h3>Ingredientes</h3>
           <ul>
-            {recipe.ingredients.map((ingredient, index) => (
-              <li key={`${recipe.id}-ingredient-${index}`}>{ingredient}</li>
-            ))}
+            {receita.ingredients.map((ingrediente, index) => <li key={`${receita.id}-ingrediente-${index}`}>{ingrediente}</li>)}
           </ul>
         </section>
 
-        <section className="recipe-card__section">
+        <section className="cartao-receita__secao">
           <h3>Instruções</h3>
           <ol>
-            {recipe.instructions.map((instruction, index) => (
-              <li key={`${recipe.id}-${index}`}>{instruction}</li>
-            ))}
+            {receita.instructions.map((instrucao, index) => <li key={`${receita.id}-instrucao-${index}`}>{instrucao}</li>)}
           </ol>
         </section>
       </div>
@@ -41,4 +44,4 @@ function RecipeCard({ recipe }: RecipeCardProps) {
   )
 }
 
-export default RecipeCard
+export default CartaoReceita

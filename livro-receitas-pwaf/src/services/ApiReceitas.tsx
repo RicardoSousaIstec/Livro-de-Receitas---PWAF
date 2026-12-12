@@ -12,3 +12,13 @@ export async function getRecipes(): Promise<Recipe[]> {
   const data: RecipesResponse = await response.json()
   return data.recipes
 }
+
+export async function getRecipeById(id: number): Promise<Recipe> {
+  const response = await fetch(`https://dummyjson.com/recipes/${id}`)
+
+  if (!response.ok) {
+    throw new Error(`Não foi possível carregar a receita (${response.status}).`)
+  }
+
+  return response.json()
+}
