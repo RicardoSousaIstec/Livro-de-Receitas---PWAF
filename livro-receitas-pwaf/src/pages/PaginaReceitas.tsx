@@ -7,12 +7,11 @@ function PaginaReceitas() {
   const [receitas, setReceitas] = useState<Recipe[]>([])
   const [aCarregar, setACarregar] = useState(true)
   const [erro, setErro] = useState('')
-
-  const [pesquisa, setPesquisa] = useState("")
-
-  const visiveis = receitas.filter((receitas) =>
-    receitas.name.toLowerCase().includes(pesquisa.toLowerCase())
-  );
+  const [pesquisa, setPesquisa] = useState('')
+  const termoPesquisa = pesquisa.trim().toLowerCase()
+  const receitasVisiveis = receitas.filter((receita) =>
+    receita.name.toLowerCase().includes(termoPesquisa),
+  )
 
   useEffect(() => {
     let componenteAtivo = true
@@ -42,7 +41,7 @@ function PaginaReceitas() {
 
   return (
     <main className="pagina">
-      <h1>Receitas</h1>
+      <h1>Receitas Disponiveis</h1>
       <p className="pagina__introducao">Consulta ingredientes, tempos e instruções de preparação.</p>
 
       <div className="">
@@ -59,15 +58,15 @@ function PaginaReceitas() {
       {aCarregar && <p role="status">A carregar receitas...</p>}
       {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
 
-      {!aCarregar && !erro && (
+      {!aCarregar && (
         <section className="py-5">
-          <p className="pagina__contagem">{visiveis.length} receitas</p>
-          {visiveis.length <= 0 ? (
+          <p className="pagina__contagem">{receitasVisiveis.length} receitas</p>
+          {receitasVisiveis.length === 0 ? (
             <p>Não foram encontradas receitas.</p>
           ) : (
             <div className="lista-receitas">
-              {visiveis.map((receita) => (
-                <CartaoReceita key={receita.id} receita={receita} mostrarLinkDetalhe />
+              {receitasVisiveis.map((receita) => (
+                <CartaoReceita key={`api-${receita.id}`} receita={receita} mostrarLinkDetalhe />
               ))}
             </div>
           )}

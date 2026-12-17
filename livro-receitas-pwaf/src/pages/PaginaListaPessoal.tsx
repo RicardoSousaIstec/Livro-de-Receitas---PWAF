@@ -1,6 +1,18 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { perfil, type ReceitaCriada } from '../data/listaPerfil'
+import type { ReceitaCriada } from '../data/listaPerfil'
+
+function lerImagem(ficheiro: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader()
+    leitor.onload = () => {
+      if (typeof leitor.result === 'string') resolve(leitor.result)
+      else reject(new Error('Não foi possível ler a imagem selecionada.'))
+    }
+    leitor.onerror = () => reject(new Error('Não foi possível ler a imagem selecionada.'))
+    leitor.readAsDataURL(ficheiro)
+  })
+}
 
 function ListaPessoal() {
   const [nome, setNome] = useState('')
@@ -9,10 +21,20 @@ function ListaPessoal() {
   const [tempoPreparacao, setTempoPreparacao] = useState('')
   const [tempoCozedura, setTempoCozedura] = useState('')
   const [porcoes, setPorcoes] = useState('')
-  const [receitas, setReceitas] = useState<ReceitaCriada[]>(perfil.receitasCriadas)
+  const [imagem, setImagem] = useState<File | null>(null)
+  const [receitas, setReceitas] = useState<ReceitaCriada[]>([])
+  const [aGuardar, setAGuardar] = useState(false)
+  const [erro, setErro] = useState('')
 
-  function adicionarReceita(evento: FormEvent<HTMLFormElement>) {
+  async function adicionarReceita(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
+    setErro('')
+    const formulario = evento.currentTarget
+
+    if (!imagem) {
+      setErro('Seleciona uma imagem para a receita.')
+      return
+    }
 
     const ingredientesDaReceita = ingredientes
       .split('\n')
@@ -26,26 +48,43 @@ function ListaPessoal() {
     const tempoCozeduraMinutos = Number(tempoCozedura)
     const numeroPorcoes = Number(porcoes)
 
-    const novaReceita: ReceitaCriada = {
-      id: crypto.randomUUID(),
-      name: nome.trim(),
-      ingredients: ingredientesDaReceita,
-      instructions: instrucoesDaReceita,
-      prepTimeMinutes: tempoPreparacaoMinutos,
-      cookTimeMinutes: tempoCozeduraMinutos,
-      servings: numeroPorcoes,
+    setAGuardar(true)
+    try {
+      const novaReceita: ReceitaCriada = {
+        id: crypto.randomUUID(),
+        name: nome.trim(),
+        ingredients: ingredientesDaReceita,
+        instructions: instrucoesDaReceita,
+        prepTimeMinutes: tempoPreparacaoMinutos,
+        cookTimeMinutes: tempoCozeduraMinutos,
+        servings: numeroPorcoes,
+        image: await lerImagem(imagem),
+      }
+      setReceitas((atuais) => [...atuais, novaReceita])
+      setNome('')
+      setIngredientes('')
+      setInstrucoes('')
+      setTempoPreparacao('')
+      setTempoCozedura('')
+      setPorcoes('')
+      setImagem(null)
+      formulario.reset()
+    } catch (erroRecebido) {
+      setErro(
+        erroRecebido instanceof Error
+          ? erroRecebido.message
+          : 'Não foi possível guardar a receita.',
+      )
+    } finally {
+      setAGuardar(false)
     }
-
-    setReceitas((atuais) => [...atuais, novaReceita])
-    setNome('')
-    setIngredientes('')
-    setInstrucoes('')
-    setTempoPreparacao('')
-    setTempoCozedura('')
-    setPorcoes('')
   }
 
-//HTML
+  function eliminarReceita(id: string) {
+    setReceitas((atuais) => atuais.filter((receita) => receita.id !== id))
+  }
+
+//#region HTML
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
@@ -87,6 +126,16 @@ function ListaPessoal() {
               rows={4}
             />
           </label>
+          <label className="grid gap-2 text-sm font-medium text-slate-700">
+            Imagem
+            <input
+              className="w-full rounded-md border border-slate-300 px-3 py-2 text-base file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1 file:font-medium file:text-emerald-800"
+              type="file"
+              accept="image/*"
+              onChange={(evento) => setImagem(evento.target.files?.[0] ?? null)}
+              required
+            />
+          </label>
           <div className="grid gap-4 sm:grid-cols-3">
             <label className="grid gap-2 text-sm font-medium text-slate-700">
               Preparação (min)
@@ -124,13 +173,16 @@ function ListaPessoal() {
             </label>
           </div>
           <button
-            className="w-fit rounded-md bg-emerald-700 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="w-fit rounded-md bg-emerald-700 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             type="submit"
+            disabled={aGuardar}
           >
-            Guardar receita
+            {aGuardar ? 'A guardar...' : 'Guardar receita'}
           </button>
         </form>
       </section>
+
+      {erro && <p className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800" role="alert">{erro}</p>}
 
       <section aria-labelledby="receitas-criadas" className="space-y-4">
         <h2 id="receitas-criadas" className="text-2xl font-semibold text-slate-800">
@@ -144,14 +196,24 @@ function ListaPessoal() {
           <ul className="grid gap-4 sm:grid-cols-2">
             {receitas.map((receita) => (
               <li
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
                 key={receita.id}
               >
-                <h3 className="text-lg font-semibold text-slate-900">{receita.name}</h3>
-                <p className="mt-2 text-sm text-slate-600">
-                  Preparação: {receita.prepTimeMinutes} min · Cozedura: {receita.cookTimeMinutes}{' '}
-                  min · Porções: {receita.servings}
-                </p>
+                <img className="h-40 w-full object-cover" src={receita.image} alt={receita.name} />
+                <div className="space-y-2 p-5">
+                  <h3 className="text-lg font-semibold text-slate-900">{receita.name}</h3>
+                  <p className="text-sm text-slate-600">
+                    Preparação: {receita.prepTimeMinutes} min · Cozedura:{' '}
+                    {receita.cookTimeMinutes} min · Porções: {receita.servings}
+                  </p>
+                  <button
+                    className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50"
+                    type="button"
+                    onClick={() => eliminarReceita(receita.id)}
+                  >
+                    Eliminar receita
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -159,6 +221,8 @@ function ListaPessoal() {
       </section>
     </main>
   )
+
+  //#endregion
 }
 
 export default ListaPessoal

@@ -9,6 +9,7 @@ export type ReceitaCriada = {
     prepTimeMinutes: number
     cookTimeMinutes: number
     servings: number
+    image: string
 }
 
 export type Lista = {
