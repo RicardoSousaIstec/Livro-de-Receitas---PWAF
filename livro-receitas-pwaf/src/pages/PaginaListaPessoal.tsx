@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { ReceitaCriada } from '../data/listaPerfil'
+import { receitas as receitasIniciais, type ReceitaCriada } from '../data/listaPerfil'
 
 function lerImagem(ficheiro: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -22,7 +22,7 @@ function ListaPessoal() {
   const [tempoCozedura, setTempoCozedura] = useState('')
   const [porcoes, setPorcoes] = useState('')
   const [imagem, setImagem] = useState<File | null>(null)
-  const [receitas, setReceitas] = useState<ReceitaCriada[]>([])
+  const [receitas, setReceitas] = useState<ReceitaCriada[]>(receitasIniciais)
   const [aGuardar, setAGuardar] = useState(false)
   const [erro, setErro] = useState('')
 
@@ -47,11 +47,12 @@ function ListaPessoal() {
     const tempoPreparacaoMinutos = Number(tempoPreparacao)
     const tempoCozeduraMinutos = Number(tempoCozedura)
     const numeroPorcoes = Number(porcoes)
+    const idNovo = Math.max(0, ...receitas.map((p) => p.id)) + 1;
 
     setAGuardar(true)
     try {
       const novaReceita: ReceitaCriada = {
-        id: crypto.randomUUID(),
+        id: idNovo,
         name: nome.trim(),
         ingredients: ingredientesDaReceita,
         instructions: instrucoesDaReceita,
@@ -80,7 +81,7 @@ function ListaPessoal() {
     }
   }
 
-  function eliminarReceita(id: string) {
+  function eliminarReceita(id: number) {
     setReceitas((atuais) => atuais.filter((receita) => receita.id !== id))
   }
 
@@ -172,6 +173,14 @@ function ListaPessoal() {
               />
             </label>
           </div>
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              className="h-4 w-4 accent-emerald-700"
+              type="checkbox"
+              required
+            />
+            Confirmo que os dados da receita estão corretos
+          </label>
           <button
             className="w-fit rounded-md bg-emerald-700 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
             type="submit"
