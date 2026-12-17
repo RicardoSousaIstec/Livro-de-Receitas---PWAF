@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import CartaoReceita from '../components/CartaoReceita'
+import CartaoReceita from '../components/cartaoReceita'
 import type { Recipe } from '../data/receita'
 import { getRecipeById } from '../services/ApiReceitas'
 
@@ -44,11 +44,20 @@ function PaginaDetalheReceita() {
   }, [id])
 
   return (
-    <main className="pagina">
-      <Link to="/">← Voltar às receitas</Link>
-      <h1>Detalhe da receita</h1>
-      {aCarregar && <p role="status">A carregar receita...</p>}
-      {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
+    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8 sm:px-6">
+      <Link
+        className="w-fit font-medium text-emerald-800 underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+        to="/"
+      >
+        ← Voltar às receitas
+      </Link>
+      <h1 className="text-3xl font-bold text-slate-900">Detalhe da receita</h1>
+      {aCarregar && <p className="text-slate-600" role="status">A carregar receita...</p>}
+      {erro && (
+        <p className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800" role="alert">
+          {erro}
+        </p>
+      )}
       {!aCarregar && !erro && receita && (
         <CartaoReceita receita={receita} />
       )}
