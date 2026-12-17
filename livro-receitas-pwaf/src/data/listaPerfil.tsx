@@ -12,16 +12,6 @@ export type ReceitaCriada = {
     image: string
 }
 
-export type Lista = {
-    nome: string
-    cargo: string
-}
-
-export const perfil: Lista  = {
-    nome: "Martim",
-    cargo: "Cozinheiro"
-}
-
 export const receitas: ReceitaCriada[] = [
     {
     id: 1,

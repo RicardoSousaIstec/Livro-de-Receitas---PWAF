@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import Botao from '../components/Botao'
 import { receitas as receitasIniciais, type ReceitaCriada } from '../data/listaPerfil'
+import { useNavigate } from 'react-router-dom'
 
 function lerImagem(ficheiro: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -15,6 +17,7 @@ function lerImagem(ficheiro: File): Promise<string> {
 }
 
 function ListaPessoal() {
+  const navigate = useNavigate()
   const [nome, setNome] = useState('')
   const [ingredientes, setIngredientes] = useState('')
   const [instrucoes, setInstrucoes] = useState('')
@@ -89,14 +92,23 @@ function ListaPessoal() {
 //#region HTML
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
-      <h1 className="text-3xl font-bold text-slate-900">A minha lista de receitas</h1>
-      <section aria-labelledby="adicionar-receita" className="space-y-4">
-        <h2 id="adicionar-receita" className="text-2xl font-semibold text-slate-800">
+    <main className="mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-4 py-8 sm:px-6">
+
+        <Botao
+          type="button"
+          onClick={() => navigate(-1)}
+        >
+          ← Voltar
+        </Botao>
+      <h1 className="w-full text-center text-3xl font-bold text-slate-900">
+        A minha lista de receitas
+      </h1>
+      <section aria-labelledby="adicionar-receita" className="w-full space-y-4">
+        <h2 id="adicionar-receita" className="text-center text-2xl font-semibold text-slate-800">
           Adicionar receita
         </h2>
         <form
-          className="grid max-w-2xl gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+          className="mx-auto grid w-full max-w-2xl gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
           onSubmit={adicionarReceita}
         >
           <label className="grid gap-2 text-sm font-medium text-slate-700">
@@ -182,20 +194,19 @@ function ListaPessoal() {
             />
             Confirmo que os dados da receita estão corretos
           </label>
-          <button
-            className="w-fit rounded-md bg-emerald-700 px-5 py-2.5 font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          <Botao
             type="submit"
             disabled={aGuardar}
           >
             {aGuardar ? 'A guardar...' : 'Guardar receita'}
-          </button>
+          </Botao>
         </form>
       </section>
 
-      {erro && <p className="rounded-lg border border-red-300 bg-red-50 p-4 text-red-800" role="alert">{erro}</p>}
+      {erro && <p className="w-full rounded-lg border border-red-300 bg-red-50 p-4 text-red-800" role="alert">{erro}</p>}
 
-      <section aria-labelledby="receitas-criadas" className="space-y-4">
-        <h2 id="receitas-criadas" className="text-2xl font-semibold text-slate-800">
+      <section aria-labelledby="receitas-criadas" className="w-full space-y-4">
+        <h2 id="receitas-criadas" className="text-center text-2xl font-semibold text-slate-800">
           Receitas criadas
         </h2>
         {receitas.length === 0 ? (
@@ -216,13 +227,15 @@ function ListaPessoal() {
                     Preparação: {receita.prepTimeMinutes} min · Cozedura:{' '}
                     {receita.cookTimeMinutes} min · Porções: {receita.servings}
                   </p>
-                  <button
-                    className="rounded-md border border-red-300 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50"
+                  <div className="py-2">
+                  <Botao
                     type="button"
+                    variante="perigo"
                     onClick={() => eliminarReceita(receita.id)}
                   >
                     Eliminar receita
-                  </button>
+                  </Botao>
+                  </div>
                 </div>
               </li>
             ))}
