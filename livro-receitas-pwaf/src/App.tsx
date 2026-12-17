@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import PaginaDetalheReceita from './pages/PaginaDetalheReceita'
 import PaginaReceitas from './pages/PaginaReceitas'
+import ListaPessoal from './pages/PaginaListaPessoal'
 import './App.css'
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
       <Routes>
         <Route path="/" element={<PaginaReceitas />} />
         <Route path="/receitas/:id" element={<PaginaDetalheReceita />} />
+        <Route path= "/listapessoal" element={<ListaPessoal />}/>
         <Route
           path="*"
           element={
