@@ -9,9 +9,14 @@ function PaginaReceitas() {
   const [erro, setErro] = useState('')
   const [pesquisa, setPesquisa] = useState('')
   const termoPesquisa = pesquisa.trim().toLowerCase()
-  const receitasVisiveis = receitas.filter((receita) =>
-    receita.name.toLowerCase().includes(termoPesquisa),
-  )
+  const receitasVisiveis = receitas.filter((receita) => {
+    const nomeCorresponde = receita.name.toLowerCase().includes(termoPesquisa)
+    const ingredienteCorresponde = receita.ingredients.some((ingrediente) =>
+      ingrediente.toLowerCase().includes(termoPesquisa),
+    )
+
+    return nomeCorresponde || ingredienteCorresponde
+  })
 
   useEffect(() => {
     let componenteAtivo = true
@@ -48,7 +53,7 @@ function PaginaReceitas() {
 <input type="text"
        value={pesquisa}
        onChange={(evento) => setPesquisa(evento.target.value)}
-       placeholder="Procure por receitas..."
+       placeholder="Procure por receitas... (Também dá para pesquisar por ingredientes)"
        className="mt-4 w-full rounded-lg border border-gray-800 px-4 py-2
                      text-slate-700 placeholder:text-gray-800
                      focus:border-slate-500 focus:outline-none"

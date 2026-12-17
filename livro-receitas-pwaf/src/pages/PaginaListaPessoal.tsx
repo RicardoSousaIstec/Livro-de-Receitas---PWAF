@@ -26,6 +26,7 @@ function ListaPessoal() {
   const [aGuardar, setAGuardar] = useState(false)
   const [erro, setErro] = useState('')
 
+
   async function adicionarReceita(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     setErro('')
