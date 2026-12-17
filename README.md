@@ -15,7 +15,12 @@ PaginaDetalheReceita.tsx.
 ApiReceitas.tsx
 CartaoReceita.tsx
 receita.tsx
+
 - Martim:
+PaginaListaPessoal.tsx
+listaPerfil.tsx
+Botao.tsx
+PaginaReceitas.tsx (Botões, barra de pesquisa e algumas outras pequenas mudanças)
 
 ## Interface de programação
 
