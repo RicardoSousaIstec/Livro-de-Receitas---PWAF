@@ -10,7 +10,12 @@ Projeto desenvolvido para a unidade curricular de PWAFE, com o tema 2: um livro 
 ## Responsabilidades
 
 - Ricardo:
+  
 - Martim:
+PaginaListaPessoal.tsx
+listaPerfil.tsx
+Botao.tsx
+PaginaReceitas.tsx (Botões, barra de pesquisa e algumas outras pequenas mudanças)
 
 ## Interface de programação
 
