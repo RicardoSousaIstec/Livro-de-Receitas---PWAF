@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import CartaoReceita from '../components/cartaoReceita'
+import CartaoReceita from '../components/CartaoReceita'
 import type { Recipe } from '../data/receita'
 import { getRecipeById } from '../services/ApiReceitas'
 
