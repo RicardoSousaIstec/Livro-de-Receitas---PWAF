@@ -227,6 +227,22 @@ function ListaPessoal() {
                     Preparação: {receita.prepTimeMinutes} min · Cozedura:{' '}
                     {receita.cookTimeMinutes} min · Porções: {receita.servings}
                   </p>
+                  <div className="py-4 space-y-1 text-sm text-slate-600">
+                    <p className="font-semibold text-slate-800">Ingredientes:</p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      {receita.ingredients.map((ingrediente, indice) => (
+                        <li key={`${receita.id}-ingrediente-${indice}`}>{ingrediente}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="space-y-1 text-sm text-slate-600">
+                    <p className="font-semibold text-slate-800">Instruções:</p>
+                    <ol className="list-decimal space-y-1 pl-5">
+                      {receita.instructions.map((instrucao, indice) => (
+                        <li key={`${receita.id}-instrucao-${indice}`}>{instrucao}</li>
+                      ))}
+                    </ol>
+                  </div>
                   <div className="py-2">
                   <Botao
                     type="button"
